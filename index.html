@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meriem — Video Editor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Manrope:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, confident, quick — a freelancer who ships.
+   IDEA: an editing timeline; the page reads like a cut, clip by clip.
+   PICTURE: a drawn NLE timeline — video clips, captions, audio waveform, a moving playhead.
+   COLOUR and TYPE: white / near-black ground, cobalt clips, mint audio, coral captions; Space Grotesk + Manrope.
+   LAYOUT: one column, short bands, big tap targets; work grid, services, contact. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#fbfbfa,#111214);--ink:light-dark(#141414,#f1f1ef);--mute:light-dark(#5d5f63,#a3a6ab);
+  --line:light-dark(#e4e4e0,#26282c);--card:light-dark(#ffffff,#18191c);
+  --blue:#2f5bff;--mint:#22c08a;--coral:#ff6b4a;--panel:light-dark(#16171a,#0a0b0c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(5vw,18px)}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:60px}
+.logo{font:700 18px "Space Grotesk",sans-serif;text-decoration:none;display:flex;align-items:center;gap:8px}
+.logo i{width:10px;height:10px;border-radius:50%;background:var(--coral);display:inline-block}
+nav{display:flex;gap:4px}
+nav a{text-decoration:none;font-weight:600;font-size:15px;padding:10px 12px;border-radius:10px}
+nav a:hover,nav a:focus-visible{background:var(--line)}
+.band{padding:clamp(40px,6vw,88px) 0}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(36px,5.4vw,56px)}
+.hero p{font-size:18px;color:var(--mute);max-width:34em;margin:18px 0 26px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px}
+.tag{border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:12px;font-weight:600;text-decoration:none;border:1px solid var(--line);background:var(--card);cursor:pointer;font:inherit;font-weight:600;color:var(--ink)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn:focus-visible,.copy:focus-visible,nav a:focus-visible,.card:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.tl{background:var(--panel);border-radius:18px;padding:16px;box-shadow:0 30px 60px -30px rgba(0,0,0,.45)}
+.tl svg{display:block;width:100%;height:auto}
+.ph{animation:play 7s linear infinite}
+@keyframes play{from{transform:translateX(0)}to{transform:translateX(520px)}}
+@media(prefers-reduced-motion:reduce){.ph{animation:none;transform:translateX(210px)}html{scroll-behavior:auto}}
+.head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:28px}
+.head h2{font-size:clamp(30px,4vw,42px)}
+.head p{margin:0;color:var(--mute);max-width:32em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.card{display:block;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-3px);box-shadow:0 18px 40px -24px rgba(0,0,0,.4)}
+.thumb{aspect-ratio:4/3;position:relative;display:grid;place-items:center;background:var(--panel);overflow:hidden}
+.thumb::before{content:"";position:absolute;inset:auto 0 0 0;height:28%;background:repeating-linear-gradient(90deg,var(--c) 0 38%,transparent 38% 41%);opacity:.9}
+.thumb::after{content:"";position:absolute;left:0;right:0;bottom:28%;height:6px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.25) 0 2px,transparent 2px 8px)}
+.play{width:56px;height:56px;border-radius:50%;background:#fff;display:grid;place-items:center;position:relative;z-index:1;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.play::after{content:"";border-left:16px solid #141414;border-top:10px solid transparent;border-bottom:10px solid transparent;margin-left:4px}
+.badge{position:absolute;top:10px;left:10px;z-index:1;background:rgba(255,255,255,.92);color:#141414;font-size:13px;font-weight:600;padding:3px 9px;border-radius:999px}
+.meta{padding:14px 16px 16px}
+.meta h3{font-size:18px}
+.meta span{font-size:14px;color:var(--mute)}
+.card.all .thumb{background:var(--blue)}
+.card.all .thumb::before,.card.all .thumb::after{display:none}
+.card.all .play{background:transparent;box-shadow:none;width:auto;height:auto;color:#fff;font:700 40px "Space Grotesk",sans-serif}
+.card.all .play::after{display:none}
+.svc{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.svc div{border-top:3px solid var(--k);padding:18px 0 4px}
+.svc h3{font-size:21px;margin-bottom:6px}
+.svc p{margin:0;color:var(--mute)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:40px;padding:22px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.steps b{display:block;font-family:"Space Grotesk",sans-serif;font-size:18px}
+.steps span{color:var(--mute);font-size:15px}
+.contact{background:var(--blue);color:#fff}
+.contact h2{font-size:clamp(32px,4.6vw,50px);max-width:16em}
+.contact > .wrap > p{opacity:.88;font-size:18px;max-width:34em;margin:14px 0 30px}
+.rows{display:grid;gap:12px;max-width:720px}
+.row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:14px 16px}
+.row .lab{font-size:14px;opacity:.8;width:70px}
+.row .val{flex:1 1 220px;font:600 17px "Space Grotesk",sans-serif;overflow-wrap:anywhere}
+.row .act{display:flex;gap:8px}
+.copy,.row a.go{min-height:44px;padding:0 16px;border-radius:10px;border:0;background:#fff;color:#1a2a80;font:600 15px Manrope,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.row a.go{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5)}
+footer{padding:26px 0;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.hero .tl{order:2}}
+@media(max-width:600px){nav a{padding:10px 8px;font-size:14px}.row .lab{width:auto;flex-basis:100%}.row .act{flex-basis:100%}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="logo" href="#top"><i></i>Meriem</a>
+  <nav><a href="#work">Work</a><a href="#services">Services</a><a href="#contact">Contact</a></nav>
+</div></header>
+
+<main id="top">
+<section class="band"><div class="wrap hero">
+  <div>
+    <h1>Video editor for talking heads &amp; vlogs</h1>
+    <p>I'm Meriem. I edit long-form and short-form content — clean cuts, captions, pacing that keeps people watching — with a quick turnaround.</p>
+    <div class="tags"><span class="tag">Long-form</span><span class="tag">Shorts / Reels / TikTok</span><span class="tag">Talking heads</span><span class="tag">Vlogs</span></div>
+    <div class="btns"><a class="btn primary" href="#work">See my work</a><a class="btn" href="#contact">Get in touch</a></div>
+  </div>
+  <div class="tl" aria-hidden="true">
+    <svg viewBox="0 0 540 250" xmlns="http://www.w3.org/2000/svg" font-family="Manrope, sans-serif">
+      <rect x="0" y="0" width="540" height="22" rx="6" fill="#23252a"/>
+      <g fill="#6b6f77" font-size="10">
+        <text x="10" y="15">00:00</text><text x="140" y="15">00:15</text><text x="270" y="15">00:30</text><text x="400" y="15">00:45</text>
+      </g>
+      <text x="0" y="52" fill="#8a8e96" font-size="11">V2</text>
+      <rect x="30" y="38" width="90" height="22" rx="5" fill="#ff6b4a"/><rect x="200" y="38" width="120" height="22" rx="5" fill="#ff6b4a"/><rect x="410" y="38" width="80" height="22" rx="5" fill="#ff6b4a"/>
+      <g fill="#fff" font-size="10" font-weight="600"><text x="38" y="53">Caption</text><text x="208" y="53">Caption</text><text x="418" y="53">Title</text></g>
+      <text x="0" y="98" fill="#8a8e96" font-size="11">V1</text>
+      <g fill="#2f5bff">
+        <rect x="30" y="72" width="118" height="44" rx="6"/><rect x="151" y="72" width="70" height="44" rx="6"/><rect x="224" y="72" width="140" height="44" rx="6"/><rect x="367" y="72" width="56" height="44" rx="6"/><rect x="426" y="72" width="110" height="44" rx="6"/>
+      </g>
+      <g fill="#fff" opacity=".22">
+        <rect x="36" y="78" width="26" height="32" rx="3"/><rect x="157" y="78" width="26" height="32" rx="3"/><rect x="230" y="78" width="26" height="32" rx="3"/><rect x="373" y="78" width="26" height="32" rx="3"/><rect x="432" y="78" width="26" height="32" rx="3"/>
+      </g>
+      <text x="0" y="160" fill="#8a8e96" font-size="11">A1</text>
+      <rect x="30" y="130" width="506" height="54" rx="6" fill="#123b2e"/>
+      <g id="wave" fill="#22c08a"></g>
+      <text x="0" y="222" fill="#8a8e96" font-size="11">A2</text>
+      <rect x="30" y="198" width="260" height="34" rx="6" fill="#1f5a45"/><rect x="300" y="198" width="236" height="34" rx="6" fill="#1f5a45"/>
+      <g fill="#bff0dc" font-size="10" font-weight="600"><text x="38" y="219">Music</text><text x="308" y="219">Music</text></g>
+      <g class="ph">
+        <rect x="14" y="0" width="2" height="250" fill="#fff"/><path d="M8 0h14v10l-7 7-7-7z" fill="#fff"/>
+      </g>
+    </svg>
+  </div>
+</div></section>
+
+<section class="band" id="work" style="padding-top:0"><div class="wrap">
+  <div class="head">
+    <h2>Selected work</h2>
+    <p>Each card opens the video in Google Drive.</p>
+  </div>
+  <div class="grid" id="grid"></div>
+</div></section>
+
+<section class="band" id="services" style="padding-top:0"><div class="wrap">
+  <div class="head"><h2>What I edit</h2></div>
+  <div class="svc">
+    <div style="--k:var(--blue)"><h3>Long-form</h3><p>YouTube videos and podcasts-on-camera, cut tight with clean pacing, b-roll and on-screen text.</p></div>
+    <div style="--k:var(--coral)"><h3>Short-form</h3><p>Reels, TikToks and Shorts — strong hooks, punchy cuts and readable captions.</p></div>
+    <div style="--k:var(--mint)"><h3>Talking heads</h3><p>Remove the ums and dead air, add zooms, captions and graphics so it never feels static.</p></div>
+    <div style="--k:var(--ink)"><h3>Vlogs</h3><p>Turn hours of footage into a story with rhythm, music and sound that fits your style.</p></div>
+  </div>
+  <div class="steps">
+    <div><b>Send your footage</b><span>Share a Drive or WeTransfer link and any notes or references.</span></div>
+    <div><b>I edit, fast</b><span>Quick turnaround, with updates along the way.</span></div>
+    <div><b>Review &amp; tweak</b><span>You leave feedback, I polish it until it's ready to post.</span></div>
+  </div>
+</div></section>
+
+<section class="band contact" id="contact"><div class="wrap">
+  <h2>Have footage waiting? Let's get it edited.</h2>
+  <p>Message me with what you're making and how often you post. I usually reply within a day.</p>
+  <div class="rows">
+    <div class="row">
+      <span class="lab">Email</span>
+      <span class="val">m.slimani1424@gmail.com</span>
+      <span class="act"><button class="copy" data-copy="m.slimani1424@gmail.com">Copy</button><a class="go" href="mailto:m.slimani1424@gmail.com">Email me</a></span>
+    </div>
+    <div class="row">
+      <span class="lab">Discord</span>
+      <span class="val">ID 766049132112117770</span>
+      <span class="act"><button class="copy" data-copy="766049132112117770">Copy</button><a class="go" href="https://discord.com/users/766049132112117770">Open profile</a></span>
+    </div>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap"><span>© <span id="yr"></span> Meriem Slimani · Video editor</span><a href="#top">Back to top ↑</a></div></footer>
+
+<script>
+{
+  const DRIVE = 'https://drive.google.com/';
+  const folder = DRIVE + 'drive/folders/1yLhjOQYo5YGHRj2KqDl5ypbwV2DWNkAq';
+  const videos = [
+    {id:'1lvafhl2erz5UinpzOrIg263jd5r8XQkS', title:'Snake — TikTok edit', kind:'Short-form', c:'#ff6b4a'},
+    {id:'1BGLQ4cxIVeFlByqI8U1pEqtIhKO4YZ4T', title:'Edit #2', kind:'Video', c:'#2f5bff'},
+    {id:'1C_z2c-E3PZgXbEGhwVwfGXFys61ecj-3', title:'Edit #3', kind:'Video', c:'#22c08a'},
+    {id:'11sTJdKojTblRyxkcM18SfntNhPfE3Vzs', title:'Edit #4', kind:'Video', c:'#2f5bff'},
+    {id:'1SJ672QoazJKX4QrLVG6Ikj9oy4ODXXKX', title:'Edit #5', kind:'Video', c:'#ff6b4a'},
+    {id:'1hD_o8E_3DV2w90aooc0ByEjdYCuF0yAX', title:'Edit #6', kind:'Video', c:'#22c08a'}
+  ];
+  const esc = s => String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  const grid = document.getElementById('grid');
+  grid.innerHTML = videos.map(v => `
+    <a class="card" href="${DRIVE}file/d/${esc(v.id)}/view" target="_blank" rel="noopener">
+      <div class="thumb" style="--c:${esc(v.c)}"><span class="badge">${esc(v.kind)}</span><span class="play"></span></div>
+      <div class="meta"><h3>${esc(v.title)}</h3><span>Watch on Google Drive ↗</span></div>
+    </a>`).join('') + `
+    <a class="card all" href="${folder}" target="_blank" rel="noopener">
+      <div class="thumb"><span class="play">↗</span></div>
+      <div class="meta"><h3>Full portfolio</h3><span>Open the whole folder</span></div>
+    </a>`;
+
+  const wave = document.getElementById('wave');
+  let bars = '';
+  for (let i = 0; i < 100; i++) {
+    const h = 6 + Math.abs(Math.sin(i * 0.55) * 18 + Math.sin(i * 1.7) * 10);
+    bars += `<rect x="${34 + i * 5}" y="${157 - h / 2}" width="3" height="${h}" rx="1.5"/>`;
+  }
+  wave.innerHTML = bars;
+
+  document.querySelectorAll('.copy').forEach(b => b.addEventListener('click', async () => {
+    const old = b.textContent;
+    try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Copied ✓'; }
+    catch (e) { b.textContent = 'Select & copy'; }
+    setTimeout(() => { b.textContent = old; }, 1800);
+  }));
+
+  document.getElementById('yr').textContent = new Date().getFullYear();
+}
+</script>
+</body>
+</html>
